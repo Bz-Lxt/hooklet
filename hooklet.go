@@ -69,8 +69,6 @@ func (r *Registry) Run(name, input string) (string, error) {
 func (r *Registry) Names() []string {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	out := make([]string, len(r.order))
-	copy(out, r.order)
-	sort.Strings(out)
-	return out
+	sort.Strings(r.order)
+	return r.order
 }
