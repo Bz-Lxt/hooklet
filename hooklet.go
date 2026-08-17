@@ -77,5 +77,8 @@ func (r *Registry) Names() []string {
 }
 
 func (r *Registry) RunContext(ctx context.Context, name, input string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
 	return r.Run(name, input)
 }
