@@ -2,6 +2,7 @@ package hooklet
 
 import (
 	"errors"
+	"runtime"
 	"sort"
 	"sync"
 )
@@ -31,12 +32,17 @@ func (r *Registry) Register(name string, fn Func) error {
 		return ErrEmptyName
 	}
 	r.mu.Lock()
-	defer r.mu.Unlock()
 	if _, exists := r.hooks[name]; exists {
+		r.mu.Unlock()
 		return ErrDuplicate
 	}
 	r.hooks[name] = fn
-	r.order = append(r.order, name)
+	cur := r.order
+	r.mu.Unlock()
+	runtime.Gosched()
+	r.mu.Lock()
+	r.order = append(cur, name)
+	r.mu.Unlock()
 	return nil
 }
 
