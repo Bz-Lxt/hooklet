@@ -1,6 +1,7 @@
 package hooklet
 
 import (
+	"context"
 	"errors"
 	"sort"
 	"sync"
@@ -73,4 +74,11 @@ func (r *Registry) Names() []string {
 	copy(out, r.order)
 	sort.Strings(out)
 	return out
+}
+
+func (r *Registry) RunContext(ctx context.Context, name, input string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
+	return r.Run(name, input)
 }
